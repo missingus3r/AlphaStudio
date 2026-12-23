@@ -1,0 +1,46 @@
+[package]
+name = "alphastudio"
+version = "0.1.0"
+description = "AlphaStudio: películas y series con IA, de la referencia al corte final"
+edition = "2021"
+
+[lib]
+name = "alphastudio_lib"
+crate-type = ["rlib"]
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+serde = { version = "1", features = ["derive"] }
+serde_json = { version = "1", features = ["preserve_order"] }
+tauri = { version = "2.13", features = [] }
+tauri-plugin-dialog = "2"
+tauri-plugin-opener = "2"
+portable-pty = "0.9"
+notify = "8.2.2"
+percent-encoding = "2"
+sysinfo = { version = "0.40", default-features = false, features = ["system", "disk"] }
+trash = "5"
+
+[target.'cfg(windows)'.dependencies]
+winreg = "0.56"
+
+[dev-dependencies]
+tempfile = "3"
+
+[profile.release]
+opt-level = 3
+lto = true
+codegen-units = 1
+strip = true
+
+# Desarrollo: solo números de línea en lo propio y nada en las dependencias (target\debug crece mucho si no).
+[profile.dev]
+debug = "line-tables-only"
+
+[profile.dev.package."*"]
+debug = false
+
+[profile.dev.build-override]
+debug = false
