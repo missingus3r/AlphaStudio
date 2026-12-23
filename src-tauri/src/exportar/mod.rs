@@ -7,7 +7,7 @@ pub mod formatos;
 pub mod lienzo;
 pub mod video;
 
-use crate::medios::{cola, comando};
+use crate::medios::{cola, comando, matriz_supuesta, Ffmpeg};
 use crate::proyecto::{adentro, oculta, R};
 use corte::Corte;
 use lienzo::Lienzo;
@@ -181,7 +181,7 @@ pub fn exportar(carpeta: &Path, p: &Pedido, cancelar: &AtomicBool, avance: &mut 
     let entrada = hijo.stdin.take();
     let mut proceso = Proceso::nuevo(hijo);
     if let Some(mut entrada) = entrada {
-        let r = cuadros(carpeta, p, &f.ffmpeg, cancelar, &mut |l| entrada.write_all(&l.datos).is_ok(), &mut |x| avance(parte + x * (1.0 - parte)));
+        let r = cuadros(carpeta, p, &f, cancelar, &mut |l| entrada.write_all(&l.datos).is_ok(), &mut |x| avance(parte + x * (1.0 - parte)));
         drop(entrada);
         match r {
             Ok(true) => {}
@@ -208,12 +208,13 @@ pub fn exportar(carpeta: &Path, p: &Pedido, cancelar: &AtomicBool, avance: &mut 
 }
 
 /// Arma todos los cuadros en orden. `usar` devuelve false si no quiere más.
-fn cuadros(carpeta: &Path, p: &Pedido, ffmpeg: &Path, cancelar: &AtomicBool, usar: &mut dyn FnMut(&Lienzo) -> bool, avance: &mut dyn FnMut(f64)) -> R<bool> {
+fn cuadros(carpeta: &Path, p: &Pedido, f: &Ffmpeg, cancelar: &AtomicBool, usar: &mut dyn FnMut(&Lienzo) -> bool, avance: &mut dyn FnMut(f64)) -> R<bool> {
     let c = &p.corte;
     let total = c.duracion();
     let mut espera: Vec<usize> = (0..c.clips.len()).filter(|&i| c.se_ve(i)).collect();
     espera.sort_by_key(|&i| std::cmp::Reverse(c.clips[i].inicio));
     let mut abiertas: HashMap<usize, video::Fuente> = HashMap::new();
+    let mut matrices: HashMap<&str, Option<&'static str>> = HashMap::new();
     for n in 0..total {
         if cancelar.load(Ordering::Relaxed) {
             return Err(CANCELADA.into());
@@ -225,7 +226,9 @@ fn cuadros(carpeta: &Path, p: &Pedido, ffmpeg: &Path, cancelar: &AtomicBool, usa
             }
             espera.pop();
             let a = &p.archivos[&x.archivo];
-            abiertas.insert(i, video::Fuente::abrir(ffmpeg, &adentro(carpeta, &a.ruta)?, a, x, p.fps, p.ancho, p.alto)?);
+            let ruta = adentro(carpeta, &a.ruta)?;
+            let matriz = if a.tipo == "video" { *matrices.entry(&x.archivo).or_insert_with(|| matriz_supuesta(&f.ffprobe, &ruta)) } else { None };
+            abiertas.insert(i, video::Fuente::abrir(&f.ffmpeg, &ruta, a, x, p.fps, p.ancho, p.alto, matriz)?);
         }
         let mut l = Lienzo::negro(p.ancho, p.alto);
         let mut dibujar = |i: usize, l: &mut Lienzo, op: f64| match abiertas.get_mut(&i) {

@@ -44,7 +44,7 @@ fn copia_liviana_y_basura() {
     assert!(i.datos.liviano && !i.datos.audio);
     let d = medios::derivar(&p, "x1", &i.ruta, &i.datos).unwrap();
     let l = medios::mirar(&p.join(d.liviano.unwrap())).unwrap();
-    assert_eq!((l.ancho, l.alto, l.liviano), (720, 1080, false));
+    assert_eq!((l.ancho, l.alto, l.liviano), (200, 300, false), "no se agranda");
     assert!(d.onda.is_none());
 
     let txt = t.path().join("notas.txt");

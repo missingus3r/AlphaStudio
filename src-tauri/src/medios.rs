@@ -220,6 +220,18 @@ fn interpretar(v: &Value, ext: &str) -> Option<Datos> {
     Some(Datos { tipo: "video", duracion, ancho, alto, audio: audio.is_some(), liviano })
 }
 
+/// La norma de color con la que hay que leer un video que no la dice. Es la regla de Chromium: así lo exportado sale con los
+/// mismos colores que el visor (FFmpeg, solo, los leería siempre con la de definición estándar). None: el video la dice.
+pub fn matriz_supuesta(ffprobe: &Path, ruta: &Path) -> Option<&'static str> {
+    let salida = correr(comando(ffprobe).args(["-v", "error", "-of", "json", "-select_streams", "v:0", "-show_entries", "stream=color_space,height"]).arg(ruta)).ok()?;
+    let v: Value = serde_json::from_slice(&salida).ok()?;
+    let s = &v["streams"][0];
+    match s["color_space"].as_str() {
+        None | Some("unknown" | "reserved" | "unspecified") => Some(if s["height"].as_u64()? < 720 { "bt601" } else { "bt709" }),
+        Some(_) => None,
+    }
+}
+
 // ---------- Lo que se prepara para mostrar ----------
 
 /// Cuántos FFmpeg chicos corren a la vez.
@@ -314,7 +326,7 @@ pub fn derivar(carpeta: &Path, id: &str, relativa: &str, d: &Datos) -> R<Derivad
     if d.liviano {
         r.liviano = match d.tipo {
             "video" => hacer(format!("{id}-liviano.mp4"), &|c| {
-                c.arg("-i").arg(&fuente).args(["-vf", "scale='if(gt(iw,ih),-2,720)':'if(gt(iw,ih),720,-2)',format=yuv420p", "-c:v", "libx264", "-preset", "veryfast", "-crf", "23", "-g", "24", "-c:a", "aac", "-b:a", "160k", "-ac", "2", "-movflags", "+faststart"]);
+                c.arg("-i").arg(&fuente).args(["-vf", "scale='if(gt(iw,ih),-2,trunc(min(720,iw)/2)*2)':'if(gt(iw,ih),trunc(min(720,ih)/2)*2,-2)',format=yuv420p", "-c:v", "libx264", "-preset", "veryfast", "-crf", "21", "-g", "12", "-bf", "0", "-c:a", "aac", "-b:a", "160k", "-ac", "2", "-movflags", "+faststart"]);
             }),
             "audio" => hacer(format!("{id}-liviano.m4a"), &|c| {
                 c.arg("-i").arg(&fuente).args(["-vn", "-c:a", "aac", "-b:a", "192k", "-ac", "2"]);

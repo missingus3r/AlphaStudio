@@ -18,9 +18,14 @@ pub enum Fuente {
 }
 
 impl Fuente {
-    pub fn abrir(ffmpeg: &Path, ruta: &Path, a: &Archivo, x: &Clip, fps: u32, w: usize, h: usize) -> R<Fuente> {
+    /// `matriz`: con qué norma de color leer un video que no la dice.
+    #[allow(clippy::too_many_arguments)]
+    pub fn abrir(ffmpeg: &Path, ruta: &Path, a: &Archivo, x: &Clip, fps: u32, w: usize, h: usize, matriz: Option<&str>) -> R<Fuente> {
         let (lugar, (ew, eh)) = encajar(a.ancho, a.alto, w, h, x.encaje == Encaje::Llenar);
         let mut filtro = format!("scale={ew}:{eh}:flags=bicubic:out_color_matrix=bt709:out_range=tv");
+        if let Some(m) = matriz {
+            filtro += &format!(":in_color_matrix={m}");
+        }
         if (ew, eh) != (lugar.w, lugar.h) {
             filtro += &format!(",crop={}:{}", lugar.w, lugar.h);
         }

@@ -119,6 +119,24 @@ fn imagen_exacta_cuadro_por_cuadro() {
     assert!(!std::fs::read_dir(o.p.join(".alphastudio")).unwrap().flatten().any(|e| e.file_name().to_string_lossy().starts_with("mezcla")));
 }
 
+/// Un video que no dice su norma de color se lee como lo lee el visor (Chromium): desde 720 de alto, con la de alta definición.
+#[test]
+fn colores_como_en_el_visor() {
+    let o = obra();
+    ff(&["-f", "lavfi", "-i", "color=red:s=1280x720:r=24:d=1", "-pix_fmt", "yuv420p"], &o.p.join("escenas/hd.mp4"));
+    let dice = |x: &str, hd: &str| ff(&["-i", &o.p.join("escenas/hd.mp4").to_string_lossy(), "-c", "copy", "-bsf:v", &format!("h264_metadata=matrix_coefficients={x}")], &o.p.join("escenas").join(hd));
+    dice("6", "hd601.mp4");
+    let mut p = pedido(&o, vec![clip("hd", "v1", 0, 6, json!({})), clip("hd601", "v1", 6, 6, json!({})), clip("rojo", "v1", 12, 6, json!({}))], "mp4", "c.mp4");
+    for n in ["hd", "hd601"] {
+        p.archivos.insert(n.into(), serde_json::from_value(json!({"ruta":format!("escenas/{n}.mp4"),"nombre":n,"tipo":"video","ancho":1280,"alto":720,"audio":false})).unwrap());
+    }
+    sacar(&p, &o);
+    let c = colores(&PathBuf::from(&p.destino), 160);
+    assert!(cerca(c[3], [255, 24, 0]) && c[3][1] > 12, "sin norma, HD: {:?}", c[3]);
+    assert!(cerca(c[9], [254, 0, 0]) && c[9][1] < 8, "dice 601: {:?}", c[9]);
+    assert!(cerca(c[15], [254, 0, 0]) && c[15][1] < 8, "sin norma, chico: {:?}", c[15]);
+}
+
 #[test]
 fn sonido_exacto() {
     let o = obra();
