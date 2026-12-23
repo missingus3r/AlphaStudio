@@ -27,6 +27,14 @@ describe("mapa", () => {
     expect(l).toHaveLength(17);
     l.forEach((a, i) => l.slice(i + 1).forEach((b) => expect(Math.abs(a.x - b.x) >= ANCHO || Math.abs(a.y - b.y) >= ALTO).toBe(true)));
   });
+  it("los sonidos que no entran en su columna van abajo, sin tapar las flechas de las viñetas", () => {
+    const { p } = obra();
+    for (let i = 0; i < 7; i++) p.elementos.push(crearElemento(p, "sonido", `S${i}`, null));
+    const r = ordenar(p, p.elementos);
+    const [penultimo, ultimo] = p.elementos.slice(-2).map((e) => r[e.id]);
+    expect(ultimo.x).toBeGreaterThan(penultimo.x);
+    expect(ultimo.y).toBe(penultimo.y);
+  });
   it("las flechas que llegan a una tarjeta se reparten en el orden en que vienen", () => {
     const { p, id } = obra();
     enlazar(p, id("Cocina"), id("V1"));

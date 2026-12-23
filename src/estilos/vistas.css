@@ -42,7 +42,8 @@
 .ficha-chica:hover { background: #3a3a3a; }
 .ficha-chica.activo { outline: 2px solid #fff; outline-offset: 0; }
 .cuadro { position: relative; display: grid; place-items: center; aspect-ratio: 16 / 10; background: var(--pozo); overflow: hidden; color: var(--tenue); }
-.cuadro img { width: 100%; height: 100%; object-fit: contain; }
+/* En una foto vertical la cara está arriba: el recorte se corre para ese lado. */
+.cuadro img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 25%; }
 .fichas.sonidos .cuadro { display: none; }
 .sin-imagen { font-size: 12.5px; }
 .dura { position: absolute; right: 5px; bottom: 5px; padding: 0 5px; border-radius: 2px; background: rgba(0, 0, 0, 0.75); color: #fff; font-size: 12px; font-variant-numeric: tabular-nums; }
@@ -56,7 +57,7 @@
 .ficha > header .cinta { height: 22px; width: 5px; }
 input.titulo { flex: 1; background: none; padding: 3px 6px; font: 600 20px/1.2 Bahnschrift, "Segoe UI", sans-serif; font-stretch: 75%; }
 input.titulo:focus { background: var(--pozo); }
-.ficha-cuerpo { flex: 1; overflow: auto; padding: 0 16px 24px; display: grid; align-content: start; gap: 14px; }
+.ficha-cuerpo { flex: 1; overflow: auto; padding: 0 16px 24px; display: grid; grid-auto-rows: max-content; align-content: start; gap: 14px; }
 .ficha section { display: grid; gap: 8px; }
 .ficha h3 { display: flex; align-items: center; justify-content: space-between; min-height: 28px; }
 .muestra { display: grid; place-items: center; min-height: 120px; background: var(--pozo); color: var(--tenue); text-align: center; border-radius: 3px; overflow: hidden; }
@@ -68,7 +69,7 @@ input.titulo:focus { background: var(--pozo); }
 .versiones { display: flex; flex-wrap: wrap; gap: 6px; }
 .versiones button { position: relative; display: grid; place-items: center; width: 70px; height: 48px; padding: 0; border: 0; border-radius: 3px; background: var(--pozo); color: var(--tenue); overflow: hidden; }
 .versiones button:hover { background: var(--control); }
-.versiones img { width: 100%; height: 100%; object-fit: cover; }
+.versiones img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 25%; }
 .versiones li button > span { position: absolute; left: 3px; bottom: 2px; padding: 0 4px; border-radius: 2px; background: rgba(0, 0, 0, 0.75); color: #fff; font-size: 11.5px; line-height: 1.35; }
 .versiones li.activo button { outline: 2px solid #fff; }
 .versiones .sumar { background: var(--control); color: var(--texto2); }
@@ -77,7 +78,7 @@ input.titulo:focus { background: var(--pozo); }
 .relaciones li { display: flex; align-items: center; background: var(--control); border-radius: 3px; }
 .relaciones li > button:first-child { flex: 1; min-width: 0; display: flex; align-items: center; gap: 8px; height: 38px; padding: 0 8px 0 0; border: 0; background: none; text-align: left; }
 .relaciones .cinta { height: 38px; border-radius: 2px 0 0 2px; }
-.relaciones img { width: 46px; height: 30px; object-fit: cover; border-radius: 2px; }
+.relaciones img { width: 46px; height: 30px; object-fit: cover; object-position: 50% 25%; border-radius: 2px; }
 .relaciones span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .relaciones .bi { opacity: 0; }
 .relaciones li:hover .bi, .relaciones .bi:focus-visible { opacity: 1; }
@@ -152,7 +153,6 @@ blockquote { padding: 10px 14px; background: var(--pozo); border-radius: 4px; co
 .tendiendo { fill: none; stroke: #fff; stroke-width: 2; stroke-dasharray: 5 5; pointer-events: none; }
 .nodo { position: absolute; left: 0; top: 0; display: flex; flex-direction: column; background: var(--panel); border-radius: 3px; cursor: grab; }
 .nodo .cuadro { flex: 1; aspect-ratio: auto; min-height: 0; background: #282828; border-radius: 3px 3px 0 0; }
-.nodo .cuadro img { object-fit: cover; }
 .nodo .pie-ficha { background: var(--panel); border-radius: 0 0 3px 3px; }
 .nodo:hover { background: #3a3a3a; }
 .nodo.elegido { outline: 2px solid #fff; }

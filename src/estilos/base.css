@@ -131,9 +131,10 @@ input[type="range"]:hover::-webkit-slider-thumb { background: #fff; }
 .opciones button[aria-checked="true"] { border-color: #ededed; background: #4a4a4a; }
 
 /* Avisos */
-.avisos { position: fixed; left: 50%; top: 54px; transform: translateX(-50%); z-index: 60; display: grid; justify-items: center; gap: 6px; pointer-events: none; }
-.aviso { pointer-events: auto; display: flex; align-items: center; gap: 12px; max-width: min(680px, 90vw); padding: 8px 14px; border-radius: 6px; background: #ededed; color: #1c1c1c; box-shadow: 0 8px 26px rgba(0, 0, 0, 0.45); user-select: text; }
-.aviso button { flex: none; border: 0; background: none; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; color: inherit; padding: 2px 4px; }
+/* Sobre la barra de título, donde no tapan nada que se esté usando. */
+.avisos { position: fixed; left: 50%; top: 4px; transform: translateX(-50%); z-index: 60; display: grid; justify-items: center; gap: 6px; pointer-events: none; }
+.aviso { display: flex; align-items: center; gap: 12px; max-width: min(680px, 90vw); padding: 7px 14px; border-radius: 6px; background: #ededed; color: #1c1c1c; box-shadow: 0 8px 26px rgba(0, 0, 0, 0.45); }
+.aviso button { pointer-events: auto; flex: none; border: 0; background: none; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; color: inherit; padding: 2px 4px; }
 .aviso.mal { background: #ffd9d2; }
 .aviso .bi { width: 22px; height: 22px; text-decoration: none; }
 .aviso .bi:hover { background: rgba(0, 0, 0, 0.12); color: inherit; }

@@ -25,8 +25,12 @@ export function ordenar(p: Proyecto, lista: Elemento[]): Record<string, P> {
     const claseN = (e: Elemento) => ["personaje", "set", "objeto", "storyboard", "sonido", "escena"].indexOf(e.clase);
     // Las que cuentan la historia van en su orden; no se reacomodan por las flechas salvo empate.
     const orden = mios.map((e) => ({ e, h: altura(e) })).sort((a, b) => claseN(a.e) - claseN(b.e) || a.e.orden - b.e.orden || (a.h ?? 0) - (b.h ?? 0));
+    const tandas = Math.ceil(orden.length / FILAS);
+    // Lo que no entra en la columna del medio va abajo: son sonidos, y arriba taparían las flechas de las viñetas.
+    const baja = col === 1 && tandas > 1 ? tandas * FILAS - orden.length : 0;
     orden.forEach(({ e }, i) => {
-      r[e.id] = { x: x + Math.floor(i / FILAS) * (ANCHO + 24), y: (i % FILAS) * PASO_Y };
+      const t = Math.floor(i / FILAS);
+      r[e.id] = { x: x + t * (ANCHO + 24), y: ((i % FILAS) + (t === tandas - 1 ? baja : 0)) * PASO_Y };
     });
     x += (Math.ceil(mios.length / FILAS) - 1) * (ANCHO + 24) + PASO_X;
   }
