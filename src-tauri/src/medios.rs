@@ -159,6 +159,24 @@ pub fn extension(p: &Path) -> String {
     p.extension().map(|e| e.to_string_lossy().to_lowercase()).unwrap_or_default()
 }
 
+const VIDEOS: &[&str] = &["mp4", "m4v", "mov", "webm", "mkv", "avi", "mpg", "mpeg", "ts", "mts", "wmv", "flv", "ogv", "3gp", "mxf"];
+const AUDIOS: &[&str] = &["mp3", "m4a", "aac", "wav", "ogg", "oga", "opus", "flac", "wma", "aif", "aiff"];
+
+/// Qué parece ser, por la extensión.
+pub fn tipo_por_nombre(p: &Path) -> &'static str {
+    let e = extension(p);
+    let e = e.as_str();
+    if IMAGENES.contains(&e) {
+        "imagen"
+    } else if VIDEOS.contains(&e) {
+        "video"
+    } else if AUDIOS.contains(&e) {
+        "audio"
+    } else {
+        "otro"
+    }
+}
+
 /// Lee un archivo con ffprobe. Error si no es imagen, video ni audio.
 pub fn mirar(ruta: &Path) -> R<Datos> {
     let f = ffmpeg()?;
@@ -182,6 +200,10 @@ fn interpretar(v: &Value, ext: &str) -> Option<Datos> {
         return Some(Datos { tipo: "audio", duracion, ancho: 0, alto: 0, audio: true, liviano: !suena });
     };
     let (mut ancho, mut alto) = (s["width"].as_u64()? as u32, s["height"].as_u64()? as u32);
+    // Un archivo roto con extensión de imagen "abre" con medidas 0 × 0.
+    if ancho == 0 || alto == 0 {
+        return None;
+    }
     // Los del celular vienen acostados y con una marca de giro.
     let giro = s["side_data_list"].as_array().and_then(|l| l.iter().find_map(|d| d["rotation"].as_f64())).unwrap_or(0.0);
     if (giro.abs() as i64) % 180 == 90 {
@@ -376,6 +398,7 @@ mod tests {
         let v = json!({"streams":[{"codec_type":"audio","codec_name":"mp3"},{"codec_type":"video","codec_name":"mjpeg","width":500,"height":500,"disposition":{"attached_pic":1}}],"format":{"duration":"180"}});
         assert_eq!(interpretar(&v, "mp3").unwrap(), Datos { tipo: "audio", duracion: 180.0, ancho: 0, alto: 0, audio: true, liviano: false });
         assert!(interpretar(&json!({"streams":[]}), "txt").is_none());
+        assert!(interpretar(&json!({"streams":[{"codec_type":"video","codec_name":"png","width":0,"height":0}]}), "png").is_none());
     }
 
     #[test]

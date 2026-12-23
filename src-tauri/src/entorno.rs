@@ -1,23 +1,26 @@
-//! Clean environment for shells.
+//! Entorno limpio para la terminal (viene de AlphaTerm).
 //!
-//! If AlphaTerm is opened from another program (Claude Code, VS Code, a CI task…), it inherits its
-//! environment: variables that turn off colors (NO_COLOR=1, which Claude Code sets for its tools),
-//! "child session" marks and even tokens. Those are removed from the shells, unless the user has
-//! them defined in their persistent environment (the registry on Windows; `/etc/environment` and
-//! `environment.d` on Linux): there they are a preference and are respected.
+//! Si AlphaStudio se abre desde otro programa (Claude Code, VS Code…) hereda su entorno: variables que apagan los colores,
+//! marcas de «sesión hija» y hasta tokens. Eso se le saca a la terminal, salvo que la persona lo tenga puesto en su entorno
+//! de siempre (el registro en Windows; `/etc/environment` y `environment.d` en Linux): ahí es una preferencia y se respeta.
 
 use std::collections::HashSet;
 
 const EXACT: &[&str] = &["NO_COLOR", "FORCE_COLOR", "CLICOLOR", "CLICOLOR_FORCE", "CLAUDECODE", "CLAUDE_PID", "CI"];
 const PREFIXES: &[&str] = &["CLAUDE_CODE_", "CLAUDE_AGENT_", "CLAUDE_PREVIEW_", "CODEX_SANDBOX", "VSCODE_GIT_", "TERM_SESSION_"];
 
-/// Is it a variable inherited from the program that opened AlphaTerm that must not reach the shell?
+/// ¿Es algo heredado del programa que abrió AlphaStudio, que no tiene que llegar a la terminal?
 pub fn is_inherited_noise(name: &str) -> bool {
     let up = name.to_ascii_uppercase();
     EXACT.contains(&up.as_str()) || PREFIXES.iter().any(|p| up.starts_with(p))
 }
 
-/// Names of the variables defined in the user's and system's persistent environment.
+#[cfg(not(windows))]
+fn casa() -> std::path::PathBuf {
+    std::env::var_os("HOME").map(Into::into).unwrap_or_else(|| "/".into())
+}
+
+/// Nombres de las variables puestas en el entorno de siempre, del usuario y del sistema.
 pub fn persistent_names() -> HashSet<String> {
     let mut out = HashSet::new();
     #[cfg(windows)]
@@ -37,11 +40,9 @@ pub fn persistent_names() -> HashSet<String> {
     }
     #[cfg(not(windows))]
     {
-        let mut files = vec![std::path::PathBuf::from("/etc/environment"), crate::os::home().join(".pam_environment")];
+        let mut files = vec![std::path::PathBuf::from("/etc/environment"), casa().join(".pam_environment")];
         let mut dirs = vec![std::path::PathBuf::from("/etc/environment.d")];
-        if let Some(base) = crate::os::config_base() {
-            dirs.push(base.join("environment.d"));
-        }
+        dirs.push(casa().join(".config/environment.d"));
         for d in dirs {
             if let Ok(rd) = std::fs::read_dir(d) {
                 files.extend(rd.flatten().map(|e| e.path()).filter(|p| p.extension().is_some_and(|e| e == "conf")));
@@ -56,7 +57,7 @@ pub fn persistent_names() -> HashSet<String> {
     out
 }
 
-/// Names defined in an environment file (`NAME=value`, `export NAME=value`, or pam's `NAME DEFAULT=…`).
+/// Nombres definidos en un archivo de entorno (`NOMBRE=valor`, `export NOMBRE=valor` o `NOMBRE DEFAULT=…` de pam).
 #[cfg_attr(windows, allow(dead_code))]
 fn env_file_names(text: &str) -> Vec<String> {
     text.lines()
@@ -71,7 +72,7 @@ fn env_file_names(text: &str) -> Vec<String> {
         .collect()
 }
 
-/// Process variables that must be removed from a new shell.
+/// Las variables de este proceso que hay que sacarle a una terminal nueva.
 pub fn to_remove(current: impl Iterator<Item = String>, persistent: &HashSet<String>) -> Vec<String> {
     current.filter(|n| is_inherited_noise(n) && !persistent.contains(&n.to_ascii_uppercase())).collect()
 }
