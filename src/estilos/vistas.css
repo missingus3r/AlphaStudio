@@ -64,7 +64,7 @@ input.titulo:focus { background: var(--pozo); }
 .muestra > span { padding: 20px; }
 .muestra img, .muestra video { display: block; max-width: 100%; max-height: 300px; }
 .muestra audio { width: 100%; margin: 14px 0; }
-.ficha-botones { display: flex; gap: 6px; }
+.ficha-botones { display: flex; flex-wrap: wrap; gap: 6px; }
 .ficha-botones .b { flex: 1; justify-content: center; }
 .versiones { display: flex; flex-wrap: wrap; gap: 6px; }
 .versiones button { position: relative; display: grid; place-items: center; width: 70px; height: 48px; padding: 0; border: 0; border-radius: 3px; background: var(--pozo); color: var(--tenue); overflow: hidden; }
@@ -91,6 +91,67 @@ input.titulo:focus { background: var(--pozo); }
 .mini img { width: 100%; height: 100%; object-fit: cover; }
 .previo summary { color: var(--texto2); }
 .previo pre { margin: 8px 0 0; padding: 12px; max-height: 260px; overflow: auto; background: var(--pozo); border-radius: 4px; white-space: pre-wrap; font: 12.5px/1.5 "Cascadia Mono", Consolas, monospace; color: var(--texto2); user-select: text; }
+
+.su-voz { grid-template-columns: 1fr auto; align-items: center; gap: 0 10px !important; }
+.su-voz h3 { grid-column: 1; min-height: 22px; }
+.su-voz p { grid-column: 1; color: var(--texto2); }
+.su-voz .b { grid-column: 2; grid-row: 1 / span 2; }
+
+/* Pedirle a Claude: la lista de modelos a la izquierda y lo que acepta el elegido a la derecha */
+.con-modelo { display: grid; grid-template-columns: minmax(0, 1.12fr) minmax(0, 1fr); gap: 22px; align-items: start; }
+.modelos { display: grid; gap: 2px; max-height: 50vh; overflow: auto; padding: 2px; margin: -2px; }
+.modelos h3 { padding: 10px 0 4px; }
+.modelos h3:first-child { padding-top: 0; }
+.modelo { position: relative; display: grid; grid-template-columns: 1fr auto; gap: 0 12px; padding: 7px 12px 8px; border-radius: 4px; background: var(--control); }
+.modelo:hover { background: #474747; }
+.modelo input { position: absolute; opacity: 0; pointer-events: none; }
+.modelo:has(:checked) { background: #565656; outline: 2px solid #ededed; outline-offset: -2px; }
+.modelo:has(:focus-visible) { outline: 2px solid #fff; outline-offset: 0; }
+.modelo-nombre { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 9px; }
+.modelo-nombre em { font-style: normal; font-size: 12.5px; color: #f0c95a; }
+.modelo-precio { font-variant-numeric: tabular-nums; white-space: nowrap; text-align: right; }
+.modelo small { color: var(--texto2); font-size: 12.5px; }
+.modelo-datos { grid-column: 1 / -1; }
+.modelo-ajustes { display: grid; gap: 14px; align-content: start; }
+.modelo-ajustes h3 { font-size: 19px; }
+.modelo-ajustes h3 small { font: 12.5px "Segoe UI Variable Text", "Segoe UI", sans-serif; color: var(--tenue); }
+.modelo-para { color: var(--texto2); }
+.b.solo { justify-self: start; }
+.modelo-cuenta { text-align: right; }
+.dialogo > .cuerpo > .modelo-costo { max-width: none; }
+.modelo-costo { display: grid; gap: 1px; padding: 10px 12px; background: var(--pozo); border-radius: 4px; }
+.modelo-costo span { color: var(--texto2); font-size: 12.5px; }
+.tilde { display: flex; align-items: center; gap: 8px; }
+.par > .tilde { align-self: end; min-height: 31px; }
+.tilde input { width: 16px; height: 16px; margin: 0; accent-color: #ededed; }
+.pestanas { display: flex; gap: 2px; padding: 3px; background: var(--pozo); border-radius: 6px; }
+.pestanas button { flex: 1; height: 28px; padding: 0 10px; border: 0; border-radius: 4px; background: none; color: var(--texto2); white-space: nowrap; }
+.pestanas button:hover { color: #fff; }
+.pestanas button:is([aria-checked="true"], [aria-selected="true"]) { background: #505050; color: #fff; }
+.tira-imagenes { display: grid; gap: 6px; }
+.tira-imagenes > span { color: var(--texto2); font-size: 12.5px; }
+.tira-imagenes ul { display: flex; flex-wrap: wrap; gap: 6px; }
+.tira-imagenes button { position: relative; display: block; width: 76px; height: 50px; padding: 0; border: 0; border-radius: 3px; background: var(--pozo); overflow: hidden; }
+.tira-imagenes img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 25%; opacity: 0.38; }
+.tira-imagenes button:hover img { opacity: 0.7; }
+.tira-imagenes button[aria-pressed="true"] { outline: 2px solid #fff; }
+.tira-imagenes button[aria-pressed="true"] img { opacity: 1; }
+.tira-imagenes .cinta { position: absolute; left: 0; bottom: 0; width: 100%; height: 3px; border-radius: 0; }
+@media (max-width: 760px) { .con-modelo { grid-template-columns: 1fr; } .modelos { max-height: 34vh; } }
+
+/* Voces */
+.voces { display: grid; gap: 2px; max-height: 44vh; overflow: auto; }
+.voces li { display: flex; align-items: center; gap: 10px; min-height: 48px; padding: 6px 8px 6px 10px; background: var(--control); border-radius: 4px; }
+.voces li > span { flex: 1; min-width: 0; display: grid; }
+.voces strong, .voces small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.voces small { color: var(--texto2); font-size: 12.5px; }
+.voces .b { background: #525252; }
+.voces .b.principal { background: #ededed; }
+.voces .b:hover:enabled { background: #646464; }
+.voces .b.principal:hover:enabled { background: #fff; }
+.voces .bi:hover:enabled { background: #565656; }
+.filtros { display: grid; grid-template-columns: 1fr auto auto; gap: 6px; }
+.error { color: var(--mal); }
 
 /* Diálogos: una hoja de guion */
 .dialogos { display: flex; flex-direction: column; }
@@ -122,6 +183,13 @@ input.titulo:focus { background: var(--pozo); }
 .linea-botones { position: absolute; right: -14px; top: 0; display: flex; }
 .linea-botones .menu { opacity: 0; }
 .linea:hover .linea-botones .menu, .linea-botones .menu:focus-within { opacity: 1; }
+.linea-botones .bi.falta { opacity: 0; }
+.linea:hover .linea-botones .bi.falta, .linea-botones .bi.falta:focus-visible { opacity: 1; }
+.linea:hover .linea-botones .bi.falta:disabled { opacity: 0.4; }
+.linea-botones .bi.cambio { color: #a33a22; }
+.linea.generando .linea-texto { opacity: 0.5; }
+.linea.generando .linea-botones .bi { opacity: 1; animation: latido 1.2s ease-in-out infinite alternate; }
+@keyframes latido { to { opacity: 0.25; } }
 .linea-botones .menu-boton { width: 28px; justify-content: center; color: #4a4a4a; }
 .linea-botones .bi { color: #4a4a4a; }
 .linea-botones .bi:hover:enabled, .linea-botones .menu-boton:hover { background: rgba(0, 0, 0, 0.1); color: #1f1f1f; }

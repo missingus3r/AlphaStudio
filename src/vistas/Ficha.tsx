@@ -1,13 +1,14 @@
 /** La ficha de un elemento: verlo, describirlo, sus versiones y de dónde sale. */
-import { createSignal, For, Match, Show, Switch, untrack } from "solid-js";
+import { createSignal, For, Match, Show, Switch } from "solid-js";
 import { invoke } from "@tauri-apps/api/core";
+import { generando, generarVoces } from "../eleven";
 import { alCorte, elegirVersion, quitar, separar, unir, verElemento } from "../acciones";
 import { avisar, cambiar, carpeta, episodio, miniatura, miniaturaDe, plano, proyecto, queFallo, reproducible, roto, setElegido } from "../estado";
 import { archivoPrincipal, CLASES, elemento, elementosDe, episodios, infoClase, nombreEpisodio, referenciasDe, usadoEn, type Archivo, type Clase, type Elemento } from "../nucleo/modelo";
-import { armarPedido, opcionesPara, type QueGenerar } from "../nucleo/pedido";
 import { duracion } from "../nucleo/tiempo";
-import { escribirEnTerminal } from "../terminal/puente";
 import { abrirDialogo, AreaTexto, BotonIcono, Campo, cerrarDialogo, Dialogo, Icono } from "../ui";
+import { CrearSonido, ElegirVoz } from "./Eleven";
+import { Pedir } from "./Pedir";
 
 export function Ficha(props: { id: string }) {
   const e = () => elemento(proyecto(), props.id);
@@ -29,7 +30,10 @@ export function Ficha(props: { id: string }) {
             <div class="ficha-cuerpo">
               <Muestra a={a()} />
               <div class="ficha-botones">
-                <button type="button" class="b principal" onClick={() => abrirDialogo(() => <Pedir id={props.id} />)}>
+                <Show when={e().clase === "sonido"}>
+                  <BotonSonido id={props.id} />
+                </Show>
+                <button type="button" class={["b", { principal: e().clase !== "sonido" }]} onClick={() => abrirDialogo(() => <Pedir id={props.id} />)}>
                   Pedirle a Claude
                 </button>
                 <button type="button" class="b" disabled={!a()} onClick={() => alCorte([props.id])}>
@@ -39,6 +43,15 @@ export function Ficha(props: { id: string }) {
               <Campo nombre="Descripción">
                 <AreaTexto minimo={3} nombre="Descripción" placeholder={ayudaDe(e().clase)} valor={e().descripcion} alEscribir={(v) => editar("descripcion", v)} />
               </Campo>
+              <Show when={e().clase === "personaje"}>
+                <section class="su-voz">
+                  <h3>Voz</h3>
+                  <p>{e().voz?.nombre ?? "Todavía no tiene."}</p>
+                  <button type="button" class="b" onClick={() => abrirDialogo(() => <ElegirVoz id={props.id} />)}>
+                    {e().voz ? "Cambiar" : "Elegir voz"}
+                  </button>
+                </section>
+              </Show>
               <Show when={proyecto().tipo === "serie"}>
                 <Campo nombre="Es de">
                   <select value={e().episodio ?? ""} onChange={(x) => { const v = x.currentTarget.value || null; cambiar("Cambiar de episodio", (p) => { elemento(p, props.id)!.episodio = v; }); }}>
@@ -117,6 +130,28 @@ export function Ficha(props: { id: string }) {
           </aside>
         );
       }}
+    </Show>
+  );
+}
+
+/** Un sonido que es la voz de una línea se rehace con su texto; el resto, con una descripción. */
+function BotonSonido(props: { id: string }) {
+  const lineas = () => proyecto().dialogos.filter((d) => d.audio === props.id);
+  const linea = () => (lineas().length === 1 && elemento(proyecto(), lineas()[0].personaje)?.voz ? lineas()[0].id : null);
+  return (
+    <Show
+      when={linea()}
+      fallback={
+        <button type="button" class="b principal" onClick={() => abrirDialogo(() => <CrearSonido id={props.id} />)}>
+          Generar con ElevenLabs
+        </button>
+      }
+    >
+      {(id) => (
+        <button type="button" class="b principal" disabled={!!generando()} onClick={() => void generarVoces([id()])}>
+          Rehacer la voz
+        </button>
+      )}
     </Show>
   );
 }
@@ -219,50 +254,6 @@ function Elegir(props: { titulo: string; id: string; alElegir: (id: string) => v
           <p class="vacio">{busca() ? "Nada coincide." : "Ya está todo unido."}</p>
         </Show>
       </div>
-    </Dialogo>
-  );
-}
-
-const NOMBRE_QUE: Record<QueGenerar, string> = { imagen: "Una imagen", video: "Un video", voz: "Una voz", sonido: "Un sonido" };
-
-/** Arma el pedido y lo deja escrito en la terminal, sin mandarlo. */
-export function Pedir(props: { id: string }) {
-  const e = untrack(() => plano().elementos.find((x) => x.id === props.id)!);
-  const opciones = opcionesPara(e);
-  const [que, setQue] = createSignal(opciones[0]);
-  const [notas, setNotas] = createSignal("");
-  const texto = () => armarPedido(plano(), e, que(), notas());
-  return (
-    <Dialogo
-      titulo={`Pedirle a Claude: ${e.nombre}`}
-      ancho={620}
-      onSubmit={() => {
-        cerrarDialogo();
-        void escribirEnTerminal(texto());
-      }}
-      pie={
-        <>
-          <span class="nota-pie">Queda escrito en la terminal. Lo mandás vos con Enter.</span>
-          <button type="submit" class="b principal">
-            Llevar a la terminal
-          </button>
-        </>
-      }
-    >
-      <Show when={opciones.length > 1}>
-        <Campo nombre="Qué">
-          <select value={que()} onChange={(x) => setQue(x.currentTarget.value as QueGenerar)}>
-            <For each={opciones}>{(o) => <option value={o}>{NOMBRE_QUE[o]}</option>}</For>
-          </select>
-        </Campo>
-      </Show>
-      <Campo nombre="Algo más que tenga que saber">
-        <AreaTexto minimo={3} nombre="Notas" placeholder="Cámara, duración, ánimo, qué evitar" valor={notas()} alEscribir={setNotas} />
-      </Campo>
-      <details class="previo">
-        <summary>Ver el pedido completo</summary>
-        <pre>{texto()}</pre>
-      </details>
     </Dialogo>
   );
 }

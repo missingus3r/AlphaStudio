@@ -58,6 +58,8 @@ export interface Elemento {
   archivos: Archivo[];
   /** Versión elegida. */
   principal: string | null;
+  /** Solo personajes: su voz de ElevenLabs. */
+  voz?: { id: string; nombre: string };
 }
 
 /** `de` es la referencia y `a` es lo que salió de ella. */

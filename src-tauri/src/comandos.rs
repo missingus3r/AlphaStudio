@@ -1,5 +1,6 @@
 //! Lo que la interfaz le puede pedir a Rust. Lo que toca disco o espera a FFmpeg corre en otro hilo.
 
+use crate::eleven::{self, Eleven};
 use crate::exportar::{self, Pedido};
 use crate::importar::{self, Importado};
 use crate::medios::{self, Datos, Derivados};
@@ -299,6 +300,39 @@ pub async fn entrada_tomar(app: AppHandle, cuales: Vec<entrada::Tomar>) -> R<Vec
 pub async fn entrada_cerrar(app: AppHandle, nombre: String, resultado: String) -> R<()> {
     let c = abierta(&app)?;
     aparte(move || entrada::cerrar(&c, &nombre, &resultado)).await
+}
+
+// ---------- ElevenLabs ----------
+
+async fn con_eleven<T: Send + 'static>(app: &AppHandle, f: impl FnOnce(Eleven) -> R<T> + Send + 'static) -> R<T> {
+    let escritorio = app.path().desktop_dir().ok();
+    aparte(move || f(Eleven::nuevo(escritorio.as_deref())?)).await
+}
+#[tauri::command]
+pub async fn eleven_cuenta(app: AppHandle) -> R<eleven::Cuenta> {
+    con_eleven(&app, |e| e.cuenta()).await
+}
+/// Las voces de la cuenta o, con `catalogo`, las públicas que cumplan la búsqueda.
+#[tauri::command]
+pub async fn eleven_voces(app: AppHandle, catalogo: Option<eleven::Busca>) -> R<eleven::Voces> {
+    con_eleven(&app, move |e| match catalogo {
+        Some(b) => e.catalogo(&b),
+        None => e.mias(),
+    })
+    .await
+}
+#[tauri::command]
+pub async fn eleven_disenar(app: AppHandle, descripcion: String, texto: Option<String>) -> R<Vec<eleven::Ensayo>> {
+    con_eleven(&app, move |e| e.disenar(&descripcion, texto.as_deref())).await
+}
+#[tauri::command]
+pub async fn eleven_guardar_voz(app: AppHandle, nombre: String, descripcion: String, id: String) -> R<eleven::Voz> {
+    con_eleven(&app, move |e| e.guardar_voz(&nombre, &descripcion, &id)).await
+}
+#[tauri::command]
+pub async fn eleven_generar(app: AppHandle, nombre: String, pedido: eleven::Generar) -> R<eleven::Hecho> {
+    let c = abierta(&app)?;
+    con_eleven(&app, move |e| e.generar(&c, &nombre, &pedido)).await
 }
 
 // ---------- Exportar ----------

@@ -11,7 +11,7 @@
   },
   "app": {
     "security": {
-      "csp": "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob: medio: http://medio.localhost; media-src blob: medio: http://medio.localhost; connect-src ipc: http://ipc.localhost medio: http://medio.localhost",
+      "csp": "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob: medio: http://medio.localhost; media-src blob: medio: http://medio.localhost https://storage.googleapis.com https://*.elevenlabs.io; connect-src ipc: http://ipc.localhost medio: http://medio.localhost",
       "devCsp": null
     }
   },

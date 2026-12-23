@@ -3,11 +3,14 @@ import { invoke } from "@tauri-apps/api/core";
 import { save } from "@tauri-apps/plugin-dialog";
 import { createMemo, createSignal, For, onSettled, Show, untrack } from "solid-js";
 import { alCorte } from "../acciones";
+import { generando, generarVoces, pararVoces } from "../eleven";
 import { avisar, cambiar, episodio, miniaturaDe, plano, proyecto, queFallo, reproducible } from "../estado";
 import { guionATexto, igual, parsearGuion, porEscena } from "../nucleo/guion";
 import { archivoPrincipal, crearElemento, elemento, elementosDe, nombreEpisodio, nuevoId, type Dialogo as Linea, type Proyecto } from "../nucleo/modelo";
+import { creditosDe, estadoVoz } from "../nucleo/voces";
 import { escribirEnTerminal } from "../terminal/puente";
 import { abrirDialogo, AreaTexto, BotonIcono, cerrarDialogo, Dialogo, Icono, Menu } from "../ui";
+import { ElegirVoz, GenerarVoces } from "./Eleven";
 
 export function Dialogos() {
   const grupos = createMemo(() => porEscena(proyecto(), episodio()));
@@ -56,9 +59,18 @@ export function Dialogos() {
         <button type="button" class="b" disabled={!grupos().length} onClick={exportar}>
           Guardar como texto
         </button>
-        <button type="button" class="b" disabled={!grupos().length} onClick={voces}>
-          Pedir las voces a Claude
-        </button>
+        <Show
+          when={generando()?.linea}
+          fallback={
+            <button type="button" class="b principal" disabled={!grupos().length || !!generando()} onClick={() => abrirDialogo(() => <GenerarVoces aClaude={voces} />)}>
+              Generar las voces
+            </button>
+          }
+        >
+          <button type="button" class="b" onClick={pararVoces}>
+            Parar de generar
+          </button>
+        </Show>
       </div>
       <div class="hoja-marco">
         <article class="hoja">
@@ -136,8 +148,16 @@ function LineaGuion(props: { d: Linea; siguiente: () => void }) {
     void audio.play().then(() => setSuena(true), (e) => avisar(queFallo(e), "mal"));
   };
   onSettled(() => () => audio?.pause());
+  const voz = () => estadoVoz(proyecto(), props.d);
+  const generar = () => {
+    const { id, personaje } = props.d;
+    if (!personaje) return avisar("Primero decí quién habla en esta línea.", "mal");
+    if (elemento(proyecto(), personaje)?.voz) return void generarVoces([id]);
+    abrirDialogo(() => <ElegirVoz id={personaje} alElegir={() => void generarVoces([id])} />);
+  };
+  const enCurso = () => generando()?.linea === props.d.id;
   return (
-    <div class="linea" data-linea={props.d.id}>
+    <div class={["linea", { generando: enCurso() }]} data-linea={props.d.id}>
       <div class="linea-quien">
         <select
           aria-label="Quién lo dice"
@@ -173,6 +193,9 @@ function LineaGuion(props: { d: Linea; siguiente: () => void }) {
         alEscribir={(v) => (v.endsWith("\n\n") ? (editar("Cambiar una línea", { texto: v.trimEnd() }), props.siguiente()) : editar("Cambiar una línea", { texto: v }))}
       />
       <div class="linea-botones">
+        <Show when={voz() !== "lista" && props.d.texto.trim()}>
+          <BotonIcono de="microfono" class={voz()} nombre={enCurso() ? "Generando la voz" : `${voz() === "cambio" ? "El texto cambió. Rehacer" : "Generar"} la voz (${creditosDe([props.d])} créditos)`} apagado={!!generando()} onClick={generar} />
+        </Show>
         <Show when={props.d.audio && elemento(proyecto(), props.d.audio)}>
           <BotonIcono de="parlante" nombre={suena() ? "Parar" : "Escuchar"} activo={suena()} onClick={tocar} />
         </Show>
@@ -180,6 +203,11 @@ function LineaGuion(props: { d: Linea; siguiente: () => void }) {
           <button type="button" role="menuitem" onClick={() => abrirDialogo(() => <Enlazar d={props.d} />)}>
             Escena y audio
           </button>
+          <Show when={voz() === "lista" && props.d.texto.trim() && !generando()}>
+            <button type="button" role="menuitem" onClick={generar}>
+              Rehacer la voz ({creditosDe([props.d])} créditos)
+            </button>
+          </Show>
           <Show when={props.d.audio}>
             <button type="button" role="menuitem" onClick={() => alCorte([props.d.audio!])}>
               Poner el audio en el corte

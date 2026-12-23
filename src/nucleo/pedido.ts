@@ -1,5 +1,6 @@
 /** Lo que la app le dice a Claude: las instrucciones de la carpeta (CLAUDE.md), el contexto y los pedidos ya armados. */
 import { archivoPrincipal, CLASES, elemento, episodios, infoClase, nombreEpisodio, referenciasDe, type Elemento, type Proyecto } from "./modelo";
+import { lineasDeModelo, type Eleccion } from "./modelos";
 
 export type QueGenerar = "imagen" | "video" | "voz" | "sonido";
 
@@ -13,7 +14,7 @@ export function opcionesPara(e: Elemento): QueGenerar[] {
 const VERBO: Record<QueGenerar, string> = { imagen: "Generá la imagen", video: "Generá el video", voz: "Generá la voz", sonido: "Generá el sonido" };
 
 /** Pedido listo para pegar en la terminal. La persona lo lee, lo cambia si quiere y aprieta Enter. */
-export function armarPedido(p: Proyecto, e: Elemento, que: QueGenerar, notas: string): string {
+export function armarPedido(p: Proyecto, e: Elemento, que: QueGenerar, notas: string, eleccion?: Eleccion): string {
   const l: string[] = [`${VERBO[que]} de «${e.nombre}» (${infoClase(e.clase).uno.toLowerCase()}, id ${e.id}).`];
   if (e.descripcion) l.push(`Descripción: ${e.descripcion}`);
   const refs = referenciasDe(p, e.id);
@@ -29,6 +30,7 @@ export function armarPedido(p: Proyecto, e: Elemento, que: QueGenerar, notas: st
   const previo = archivoPrincipal(e);
   if (previo) l.push(`Ya hay ${e.archivos.length === 1 ? "una versión" : `${e.archivos.length} versiones`}; la elegida es ${previo.ruta}${previo.prompt ? `, hecha con: ${previo.prompt}` : ""}.`);
   if (que === "imagen" || que === "video") l.push(`Formato: ${p.ajustes.ancho}x${p.ajustes.alto}${que === "video" ? `, ${p.ajustes.fps} cuadros por segundo` : ""}.`);
+  if (eleccion) l.push(...lineasDeModelo(p, e, eleccion));
   if (notas.trim()) l.push(notas.trim());
   l.push(`Dejá el resultado en entrada/ con un pedido de tipo "version" para el elemento ${e.id}, como dice CLAUDE.md.`);
   return l.join("\n");
@@ -52,6 +54,7 @@ export function contexto(p: Proyecto, episodio: string, elegido: string | null) 
       archivo: archivoPrincipal(e)?.ruta ?? null,
       versiones: e.archivos.length,
       referencias: referenciasDe(p, e.id).map((r) => r.id),
+      voz: e.voz,
     })),
     dialogos: p.dialogos.map((d) => ({ episodio: d.episodio, escena: d.escena, personaje: elemento(p, d.personaje)?.nombre ?? null, texto: d.texto, acotacion: d.acotacion })),
   };
@@ -92,6 +95,14 @@ Esta carpeta es un proyecto de AlphaStudio (${p.tipo === "serie" ? "una serie" :
 - \`episodio\`: id del episodio, o null si es de toda la serie. Sin ponerlo, escenas y viñetas van al que está abierto y lo demás es de todos.
 - Poné siempre \`referencias\`, \`prompt\` y \`modelo\`: así queda dicho de dónde salió cada toma.
 - \`corte\` suma clips al final de una pista; con \`inicio\` (en segundos) arranca ahí.
+
+## Con qué generar
+El pedido suele decir el modelo, la duración y qué imágenes usar. Son los conectores de la persona: si falta uno, decíselo y no cambies de modelo por tu cuenta.
+- **Magnific**: \`magnific_start\`; por cada imagen \`creations_request_upload\`, subirla con PUT y \`creations_finalize_upload\`; \`simulate_cost\`; con el sí, \`video_generate\` o \`images_generate\`; \`creations_wait\`, y \`creations_get\` para la dirección del archivo. Las referencias van en \`references\`; la imagen de inicio y la final, en \`keyframes\`. Las dos cosas juntas no se puede.
+- **ElevenLabs** (el conector puede llamarse ElevenCreative): \`creative_create_flow\`; la imagen de inicio con \`creative_create_asset_upload\`, PUT y \`creative_finalize_asset_upload\`, que da el nodo para \`connect_from\`; \`creative_generate_video\` con \`estimate_only\`; con el sí, lo mismo sin \`estimate_only\`; \`creative_get_flow_run_status\` hasta que termine, y de ahí la dirección.
+- Bajá el resultado a \`entrada/\` y sumalo como versión: el borrador y la toma final quedan juntos en la misma escena.
+- Pedí cada generación una sola vez. Repetirla cobra de nuevo: si algo falla, contalo y esperá.
+- Las voces de los personajes las genera la app, en Diálogos. Si te piden una igual, usá el \`voz.id\` del personaje que está en contexto.json.
 
 ## Cuidados
 - Generar gasta créditos de la persona: antes de un video, o de varias imágenes, decile cuánto cuesta y esperá el sí.

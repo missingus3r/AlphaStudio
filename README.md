@@ -12,6 +12,7 @@ Editor de video para historias hechas con IA. Las fotos de los personajes, los s
 - **Biblioteca**: personajes, sets, objetos, storyboards, escenas y sonidos. Cada elemento tiene descripción, **versiones** (con el prompt y el modelo de cada una) y sus relaciones.
 - **Mapa**: de qué salió cada toma. Las referencias a la izquierda, los storyboards en el medio y las escenas a la derecha; se une arrastrando de una tarjeta a otra. Al tocar una queda iluminada toda su cadena.
 - **Diálogos**: una hoja de guion por episodio. Cada línea tiene personaje, acotación, escena y su audio. Se puede pegar un guion entero y separa solo los personajes y las escenas.
+- **Voces, efectos y música con ElevenLabs**: cada personaje tiene su voz (una tuya, una del catálogo o una inventada a partir de una descripción) y con un botón se generan las líneas que faltan. La acotación guía la actuación. Si cambia el texto, la línea queda marcada y rehacerla suma una versión. Los efectos, los ambientes y la música salen de describirlos. Siempre dice cuántos créditos va a usar y cuántos quedan.
 - **Editor**:
   - línea de tiempo con las pistas de video y de audio que hagan falta, imán, cortar, recortar, mover, separar el sonido y deshacer (80 pasos);
   - transiciones: fundido, a negro, a blanco, barrido, círculo y empuje;
@@ -19,17 +20,20 @@ Editor de video para historias hechas con IA. Las fotos de los personajes, los s
   - lo que se ve y se oye en el visor es lo que sale exportado.
 - **Exportar** a MP4 (H.264 o H.265), WebM (VP9), MOV (ProRes), WAV o MP3, en tres calidades y de 480p a 4K. Mientras sale se puede seguir trabajando.
 - **Terminal con Claude** (<kbd>Ctrl</kbd>+<kbd>Ñ</kbd>): se abre en la carpeta del proyecto y sabe qué está abierto. «Pedirle a Claude» arma el pedido con la descripción, las referencias y los diálogos, y lo deja escrito para que lo mandes vos.
+- **Elegir el modelo**: para un video o una imagen, el pedido trae la lista de modelos, separados en borradores y versión final, con lo que cuesta cada uno, sus calidades y duraciones. Los campos cambian con el modelo: imágenes de referencia, imagen de inicio o imagen final.
 - **Se guarda solo**, con un respaldo cada diez minutos de trabajo (quedan los últimos treinta).
 
 | Mapa | Biblioteca |
 | --- | --- |
 | ![Mapa: la cadena de una escena, desde el personaje y el set hasta el storyboard y la toma](docs/mapa.png) | ![Biblioteca con la ficha de una escena abierta](docs/biblioteca.png) |
 
+![Pedirle a Claude: la lista de modelos de video con su precio, y los ajustes del que está elegido](docs/pedir.png)
+
 ![Diálogos: la hoja de guion con sus escenas y personajes](docs/dialogos.png)
 
 ## Cómo trabaja con Claude
 
-La app no llama a ningún servicio de IA ni guarda claves: genera quien esté en la terminal, con las herramientas que tenga. La carpeta del proyecto trae un `CLAUDE.md` que se lo explica. El intercambio es por archivos:
+Los videos y las imágenes los genera quien esté en la terminal, con los conectores que tenga (los modelos de la lista son de los de Magnific y ElevenLabs); antes de gastar dice el costo y espera el sí. La carpeta del proyecto trae un `CLAUDE.md` que se lo explica. El intercambio es por archivos:
 
 1. Claude deja las imágenes, los videos o los audios en `entrada/`.
 2. Escribe un pedido, `entrada/<nombre>.json`, que dice qué es cada uno.
@@ -45,6 +49,10 @@ La app no llama a ningún servicio de IA ni guarda claves: genera quien esté en
 ```
 
 Los mismos archivos se pueden sumar a mano, arrastrándolos desde el Explorador.
+
+## Voces y sonidos
+
+La app habla con ElevenLabs solo para esto, y solo cuando se toca un botón. La clave se lee en el momento y no se copia al proyecto ni a los ajustes. La busca en la variable `ELEVENLABS_API_KEY` y después en el `config.json` del Control Center (`system_dashboard_widget`, en el Escritorio). Sin clave, todo lo demás funciona igual.
 
 ## Atajos del editor
 

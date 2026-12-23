@@ -4,7 +4,8 @@ import { crearVacio, elegirEImportar, sueltos, tomarSueltos } from "../acciones"
 import { clase, elegido, episodio, miniaturaDe, proyecto, roto, setClase, setElegido } from "../estado";
 import { archivoPrincipal, CLASES, elemento, elementosDe, infoClase, type Clase, type Elemento } from "../nucleo/modelo";
 import { duracion } from "../nucleo/tiempo";
-import { Icono, Menu } from "../ui";
+import { abrirDialogo, Icono, Menu } from "../ui";
+import { CrearSonido } from "./Eleven";
 import { Ficha } from "./Ficha";
 
 export function Biblioteca() {
@@ -57,6 +58,11 @@ export function Biblioteca() {
                 Crear vacío
               </button>
             )}
+          </Show>
+          <Show when={clase() === "sonido"}>
+            <button type="button" class="b" onClick={() => abrirDialogo(() => <CrearSonido />)}>
+              Crear con ElevenLabs
+            </button>
           </Show>
           <button type="button" class="b principal" onClick={() => elegirEImportar(clase())}>
             <Icono de="mas" /> Sumar archivos

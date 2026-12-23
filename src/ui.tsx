@@ -23,6 +23,9 @@ const TRAZOS = {
   ajustes: "M3 5h6M12 5h1M10.5 3.5v3M3 11h1M7 11h6M5.5 9.5v3",
   subir: "M8 13V3M4 7l4-4 4 4",
   bajar: "M8 3v10M4 9l4 4 4-4",
+  tocar: "M5 3l8 5-8 5z",
+  parar: "M4.5 4.5h7v7h-7z",
+  microfono: "M8 2.5a2 2 0 00-2 2v3a2 2 0 004 0v-3a2 2 0 00-2-2zM4 7.5a4 4 0 008 0M8 11.5v2.3",
   separar: "M2 5h5M9 5h5M2 11h12M8 2v6",
 } as const;
 export type NombreIcono = keyof typeof TRAZOS;

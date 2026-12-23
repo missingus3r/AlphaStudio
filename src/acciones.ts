@@ -9,7 +9,7 @@ import { archivoPrincipal, clipsQueUsan, crearElemento, elemento, enlazar, infoC
 import { sumarAlCorte } from "./nucleo/montar";
 import { preguntar } from "./ui";
 
-interface Importado {
+export interface Importado {
   ruta: string;
   nombre: string;
   tipo: TipoArchivo;
@@ -25,7 +25,7 @@ export interface Suelto {
   tipo: TipoArchivo | "otro";
 }
 
-const archivoDe = (i: Importado): Archivo => ({ id: nuevoId(), ...i, prompt: "", modelo: "", creado: Date.now() });
+export const archivoDe = (i: Importado): Archivo => ({ id: nuevoId(), ...i, prompt: "", modelo: "", creado: Date.now() });
 
 /** "Copiando 3 de 8", o vacío. */
 export const [trabajo, setTrabajo] = createSignal("");

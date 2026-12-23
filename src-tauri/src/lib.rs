@@ -1,5 +1,6 @@
 pub mod batcher;
 pub mod comandos;
+pub mod eleven;
 pub mod entorno;
 pub mod entrada;
 pub mod exportar;
@@ -51,6 +52,11 @@ pub fn run() {
             comandos::entrada_lista,
             comandos::entrada_tomar,
             comandos::entrada_cerrar,
+            comandos::eleven_cuenta,
+            comandos::eleven_voces,
+            comandos::eleven_disenar,
+            comandos::eleven_guardar_voz,
+            comandos::eleven_generar,
             comandos::exportar,
             comandos::exportar_cancelar,
             comandos::terminal_abrir,

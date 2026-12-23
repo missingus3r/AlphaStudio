@@ -5,6 +5,7 @@ import { escucharEntrada, revisarEntrada } from "./acciones";
 import { Barra } from "./Barra";
 import { Editor } from "./editor/Editor";
 import { exportando } from "./editor/Exportar";
+import { generando } from "./eleven";
 import { abierto, contarPronto, deshacer, elegido, episodio, guardarYa, mostrarTerminal, proyecto, rehacer, setVista, sinGuardar, terminalAbierta, vista, type Vista } from "./estado";
 import { Footer } from "./Footer";
 import { Soltar } from "./Soltar";
@@ -68,6 +69,7 @@ function App() {
     const entrada = escucharEntrada();
     const cierre = getCurrentWindow().onCloseRequested(async (e) => {
       if (exportando() && !(await preguntar({ titulo: "Se está exportando", texto: "Si cerrás ahora, la exportación se corta y no queda ningún archivo.", si: "Cerrar igual", no: "Seguir exportando" }))) return e.preventDefault();
+      if (generando() && !(await preguntar({ titulo: "Se está generando un audio", texto: "Si cerrás ahora se pierde, y los créditos se gastan igual.", si: "Cerrar igual", no: "Esperar" }))) return e.preventDefault();
       await guardarYa();
       if (sinGuardar() && !(await preguntar({ titulo: "Hay cambios sin guardar", texto: "No se pudo escribir en la carpeta del proyecto. Si cerrás ahora se pierden los últimos cambios.", si: "Cerrar igual", no: "Volver" }))) e.preventDefault();
     });

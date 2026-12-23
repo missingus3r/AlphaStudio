@@ -51,6 +51,24 @@ pub fn espacio_libre(ruta: &Path) -> Option<u64> {
     discos.iter().filter(|d| real.starts_with(d.mount_point())).max_by_key(|d| d.mount_point().as_os_str().len()).map(|d| d.available_space())
 }
 
+pub fn hay_lugar(proyecto: &Path, bytes: u64) -> R<()> {
+    if espacio_libre(proyecto).is_some_and(|l| l < bytes + MARGEN) {
+        return Err("No hay lugar en el disco.".into());
+    }
+    Ok(())
+}
+
+/// Un archivo que llegó de internet. Si no se puede leer se deja igual en la carpeta: pudo costar créditos.
+pub fn guardar(proyecto: &Path, carpeta: &str, nombre: &str, bytes: &[u8]) -> R<Importado> {
+    carpeta_valida(carpeta)?;
+    let destino = nombre_libre(&proyecto.join(carpeta), nombre)?;
+    if let Err(e) = fs::write(&destino, bytes) {
+        let _ = fs::remove_file(&destino);
+        return Err(format!("No se pudo guardar «{nombre}»: {e}"));
+    }
+    Ok(armar(carpeta, &destino, medios::mirar(&destino)?))
+}
+
 /// Copia un archivo de afuera a una carpeta del proyecto.
 pub fn copiar(proyecto: &Path, origen: &Path, carpeta: &str) -> R<Importado> {
     carpeta_valida(carpeta)?;

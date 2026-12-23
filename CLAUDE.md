@@ -1,13 +1,13 @@
 # AlphaStudio
 
-Editor de video pensado para flujos de IA, de la AlphaSuite: Tauri 2 + Rust + Solid 2 (`solid-js` + `@solidjs/web`, plugin `@solidjs/vite-plugin`) + Vite. Solo en español, sin i18n. La app no llama a ninguna IA: genera Claude en la terminal integrada y entrega por la carpeta `entrada/`.
+Editor de video pensado para flujos de IA, de la AlphaSuite: Tauri 2 + Rust + Solid 2 (`solid-js` + `@solidjs/web`, plugin `@solidjs/vite-plugin`) + Vite. Solo en español, sin i18n. Los videos y las imágenes los genera Claude en la terminal integrada, con los conectores (MCP) de la persona, y entrega por la carpeta `entrada/`. Lo único que la app genera sola son voces, efectos y música, con la API de ElevenLabs.
 
 ## Estructura
 
-- `src/nucleo/`: lógica pura, con tests al lado. `modelo.ts` (proyecto, elementos, enlaces, temporadas, `migrar`), `corte.ts` (clips, capas, transiciones, imán, recortes), `mezcla.ts` (curvas de volumen), `montar.ts` (sumar al corte sin pisar), `mapa.ts`, `guion.ts`, `entrada.ts` (pedidos de Claude), `pedido.ts` (el `CLAUDE.md` y los pedidos que la app escribe en cada proyecto), `historial.ts`, `tiempo.ts`.
-- `src/estado.ts`: estado y guardado. **Todo cambio del proyecto pasa por `cambiar(que, fn, clave)` o `cambiarCorte`**: copia, aplica, `reconcile`, historial y guardado. Los cambios con la misma `clave` se deshacen juntos. `src/acciones.ts`: importar, versiones, quitar, atender `entrada/`.
-- `src/vistas/`: Inicio, Biblioteca, Ficha, Dialogos, Mapa, Episodios, Ajustes. `src/editor/`: `LineaTiempo.tsx` (canvas; las cuentas en `linea.ts`), `motor.ts` (reproducción), `dibujo.ts` (cuadro del visor), `mesa.ts` (cabezal, selección, acciones), `Inspector.tsx`, `Exportar.tsx`. `src/terminal/`: xterm + `puente.ts` (dejar texto escrito sin mandarlo). `src/ui.tsx`: diálogos, menús, avisos, íconos. `src/Soltar.tsx`: arrastrar desde Windows.
-- `src-tauri/src/`: `proyecto.rs` (carpeta, guardado atómico, respaldos, sin uso), `medios.rs` (FFmpeg, miniaturas, tiras, ondas, copias livianas), `importar.rs`, `entrada.rs` (vigila `entrada/`), `protocolo.rs` (`medio://` con rangos, solo adentro del proyecto abierto), `exportar/`, `terminal.rs`, `entorno.rs` (PATH desde el registro), `comandos.rs`, `updates.rs`, `lib.rs`.
+- `src/nucleo/`: lógica pura, con tests al lado. `modelo.ts` (proyecto, elementos, enlaces, temporadas, `migrar`), `corte.ts` (clips, capas, transiciones, imán, recortes), `mezcla.ts` (curvas de volumen), `montar.ts` (sumar al corte sin pisar), `mapa.ts`, `guion.ts`, `entrada.ts` (pedidos de Claude), `pedido.ts` (el `CLAUDE.md` y los pedidos que la app escribe en cada proyecto), `historial.ts`, `tiempo.ts`, `modelos.ts` (lista de modelos de video e imagen con precios), `voces.ts` (líneas, voz de cada personaje, créditos).
+- `src/estado.ts`: estado y guardado. **Todo cambio del proyecto pasa por `cambiar(que, fn, clave)` o `cambiarCorte`**: copia, aplica, `reconcile`, historial y guardado. Los cambios con la misma `clave` se deshacen juntos. `src/acciones.ts`: importar, versiones, quitar, atender `entrada/`. `src/eleven.ts`: saldo, generar voces y sonidos, escuchar muestras.
+- `src/vistas/`: Inicio, Biblioteca, Ficha, Dialogos, Mapa, Episodios, Ajustes, `Pedir.tsx` (pedido a Claude con el selector de modelos), `Eleven.tsx` (elegir voz, generar voces, crear un sonido). `src/editor/`: `LineaTiempo.tsx` (canvas; las cuentas en `linea.ts`), `motor.ts` (reproducción), `dibujo.ts` (cuadro del visor), `mesa.ts` (cabezal, selección, acciones), `Inspector.tsx`, `Exportar.tsx`. `src/terminal/`: xterm + `puente.ts` (dejar texto escrito sin mandarlo). `src/ui.tsx`: diálogos, menús, avisos, íconos. `src/Soltar.tsx`: arrastrar desde Windows.
+- `src-tauri/src/`: `proyecto.rs` (carpeta, guardado atómico, respaldos, sin uso), `medios.rs` (FFmpeg, miniaturas, tiras, ondas, copias livianas), `importar.rs`, `eleven.rs` (API de ElevenLabs), `entrada.rs` (vigila `entrada/`), `protocolo.rs` (`medio://` con rangos, solo adentro del proyecto abierto), `exportar/`, `terminal.rs`, `entorno.rs` (PATH desde el registro), `comandos.rs`, `updates.rs`, `lib.rs`.
 - `icon/alphastudio.svg`: fuente única del ícono (`npx tauri icon`, después borrar `icons/android` e `icons/ios`).
 - `scripts/`: `changelog.mjs` (Novedades desde los tags), `release.mjs`, `install.mjs`, `app-versions.mjs`: los mismos de AlphaSavings y AlphaDisk.
 
@@ -23,6 +23,17 @@ Rust no está en el PATH: anteponer `PATH="$HOME/.cargo/bin:$PATH"` en Git Bash.
 - Tests: `npm test`, `npm run typecheck`, `cd src-tauri && cargo test` (genera sus videos con FFmpeg y mira lo exportado cuadro por cuadro y muestra por muestra).
 - `ALPHASTUDIO_FFMPEG`: carpeta con otro FFmpeg. Sin eso usa el más nuevo de los que encuentra (hay programas que ponen uno viejo en el PATH).
 - Versiones: `node scripts/release.mjs` (`--patch` por defecto, `--minor`, `--major`; publica en app-versions) o `--misma` (recompila e instala sin subir el número ni publicar).
+
+## ElevenLabs y los modelos
+
+- La clave sale de `ELEVENLABS_API_KEY` o de `system_dashboard_widget/config.json` (Control Center) y se lee en cada llamada. **Nunca se guarda, se registra ni sale en un error** (`explicar` la saca).
+- `ALPHASTUDIO_ELEVEN`: dirección de un servidor de mentira para los tests (`tests/eleven.rs`); la clave pasa a ser «prueba», así la de verdad no sale.
+- Un pedido que genera **no se reintenta nunca**: cobraría dos veces. Si se corta, el aviso dice que puede haber gastado.
+- Costos medidos el 23/12/2026: voz 1 crédito por letra (la acotación cuenta), efecto 10 por segundo (50 sin duración), música unos 30 por segundo (`CUESTA` en `Eleven.tsx`), una tanda de tres voces inventadas unos 300. ElevenLabs tarda minutos en contar lo gastado: por eso `verCuenta` no baja del gasto que ya se anotó acá.
+- La acotación va entre corchetes delante del texto (`eleven_v4`) y no se lee en voz alta (comprobado pasando el audio a texto).
+- El video por API pide un plan más caro: por eso LTX va por el conector.
+- `MODELOS` (`nucleo/modelos.ts`) está escrito a mano, con precios de los conectores del 23/12/2026: si cambian, actualizarlos ahí. El precio exacto lo da siempre Claude con el conector antes de generar. LTX 2 Fast es el borrador por defecto y Muse Video 2 la versión final (si la escena ya tiene un video).
+- Con imagen de inicio el video copia su dibujo: de una viñeta en gris sale un video en gris.
 
 ## Lo que tiene que coincidir
 
