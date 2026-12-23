@@ -40,6 +40,7 @@ El visor y lo exportado salen de dos códigos: `dibujo.ts` ↔ `exportar/lienzo.
 
 ## Gotchas
 
+- Mirar siempre también la versión compilada: `cssMinify` está apagado porque Lightning CSS rompía `font` + `font-stretch` y en desarrollo no se notaba.
 - Al soltar un clip encima de otro va al primer lugar libre (`dondeCae`); la transición se pide aparte (T).
 - La terminal espera a que el programa acepte pegado (`bracketedPasteMode`) antes de escribir un pedido. La primera vez Claude pregunta si se confía en la carpeta y el pedido se pierde: para eso está «Volver a pegar el pedido».
 - La ruta que llega por `medio://`, `entrada/` o un pedido se valida en Rust (`adentro`): nada de `..`, unidades ni enlaces que salgan del proyecto.

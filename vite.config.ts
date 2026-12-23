@@ -6,5 +6,7 @@ export default defineConfig({
   plugins: [solid()],
   clearScreen: false,
   server: { port: 1470, strictPort: true, watch: { ignored: ["**/src-tauri/**"] } },
-  build: { target: "es2022", sourcemap: false },
+  // Los estilos no se achican: Lightning CSS junta `font: …` con `font-stretch: 75%` en una forma corta inválida y el
+  // navegador la descarta (los títulos perdían su letra, solo en la versión compilada).
+  build: { target: "es2022", sourcemap: false, cssMinify: false },
 });
