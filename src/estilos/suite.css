@@ -1,0 +1,90 @@
+/* Piezas de la suite: pie con la versión, Novedades y aviso de actualización (iguales a las de AlphaSavings). */
+.toast { background: var(--text); color: var(--bg); padding: 8px 14px; border-radius: 8px; box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3); }
+.toast.error { background: var(--down); color: #fff; }
+
+/* Aviso de actualización entre PCs (app-versions), abajo a la derecha (encima del pie) */
+.update-notice { position: fixed; right: 16px; bottom: 40px; z-index: 25; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px;
+  max-width: min(440px, calc(100vw - 32px)); padding: 10px 8px 10px 14px; border-radius: 10px; background: var(--surface2);
+  border: 1px solid var(--line); box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3); font-size: 12.5px; color: var(--dim); }
+.update-notice .un-dot { flex: none; width: 7px; height: 7px; border-radius: 50%; background: var(--text2); }
+.update-notice.updating .un-dot { animation: un-pulse 1.4s ease-in-out infinite; }
+.update-notice.installed .un-dot { background: var(--up); }
+.update-notice.blocked .un-dot { background: #f2c14e; }
+.update-notice.failed .un-dot { background: var(--down); }
+.update-notice .un-text { flex: 1 1 220px; min-width: 0; line-height: 1.4; color: var(--text); }
+.update-notice .un-step { color: var(--dim); }
+.update-notice .un-btn, .update-notice .un-close { flex: none; border: 0; background: none; padding: 2px 6px; border-radius: 5px; color: var(--text2); white-space: nowrap; }
+.update-notice .un-close { font-size: 14px; line-height: 1; color: var(--dim); }
+.update-notice .un-btn:hover, .update-notice .un-close:hover { background: var(--line); color: var(--text); }
+.update-notice .un-changes { position: absolute; right: 0; bottom: calc(100% + 8px); width: 380px; max-width: calc(100vw - 32px); max-height: 280px; overflow: auto;
+  padding: 12px 14px; border-radius: 10px; background: var(--surface2); border: 1px solid var(--line); box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3); color: var(--text2); user-select: text; }
+.update-notice .un-changes-title { font-weight: 600; color: var(--text); margin-bottom: 8px; }
+.update-notice .un-changes ul { margin: 0; padding-left: 16px; display: grid; gap: 4px; }
+@keyframes un-pulse { 50% { opacity: 0.3; } }
+.app-footer {
+  flex: none; height: 28px; display: flex; align-items: center; justify-content: flex-end;
+  padding: 0 10px; background: var(--surface); border-top: 1px solid var(--line); user-select: none;
+}
+.app-footer-right { display: flex; align-items: center; gap: 4px; }
+.app-version {
+  background: none; border: 0; color: var(--dim); font: inherit; font-size: 11.5px;
+  padding: 2px 6px; border-radius: 5px; cursor: pointer; font-variant-numeric: tabular-nums;
+}
+.app-version:hover { color: var(--text); background: var(--surface2); }
+.app-version .dirty { color: #e5b44f; }
+.app-version.news { color: var(--accent-text); }
+
+/* Modal de Novedades */
+.cl-backdrop {
+  position: fixed; inset: 0; z-index: 40; background: rgba(0, 0, 0, 0.55); backdrop-filter: blur(6px);
+  display: flex; align-items: center; justify-content: center; padding: 24px;
+}
+.changelog {
+  width: min(760px, 100%); max-height: 85vh; display: flex; flex-direction: column;
+  background: var(--surface); border: 1px solid var(--line); border-radius: 14px;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.45); overflow: hidden; user-select: text;
+}
+.cl-head { display: flex; align-items: center; gap: 10px; padding: 10px 10px 8px 16px; }
+.cl-head b { font-size: 15px; }
+.cl-head .cl-close { margin-left: auto; width: 32px; height: 32px; border-radius: 8px; font-size: 18px; line-height: 1; }
+.cl-range {
+  display: flex; align-items: center; gap: 12px; flex-wrap: wrap;
+  padding: 0 16px 10px; border-bottom: 1px solid var(--line); font-size: 12px; color: var(--text2);
+}
+.cl-range label { display: inline-flex; align-items: center; gap: 6px; }
+.cl-range select { width: auto; min-width: 0; padding: 3px 8px; font-size: 12px; border-radius: 6px; }
+.cl-link { background: none; border: 0; color: var(--accent-text); padding: 2px 4px; font-size: 12px; border-radius: 4px; }
+.cl-link:hover { text-decoration: underline; }
+.cl-list { overflow-y: auto; padding: 8px 10px 14px; }
+.cl-empty { padding: 12px 8px; margin: 0; font-size: 13px; }
+.cl-version { border-radius: 8px; margin-bottom: 4px; }
+.cl-version.current { box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent) 45%, transparent); }
+.cl-vhead {
+  display: flex; align-items: center; gap: 8px; width: 100%; background: none; border: 0;
+  color: var(--text); font: inherit; padding: 7px 8px; border-radius: 8px; cursor: pointer; text-align: left;
+}
+.cl-vhead:hover { background: var(--surface2); }
+.cl-vhead .muted { margin-left: auto; font-size: 12px; }
+.cl-caret { width: 12px; text-align: center; color: var(--dim); }
+.cl-badge {
+  background: var(--accent); color: var(--on-accent); border-radius: 6px;
+  padding: 1px 7px; font-size: 11px; font-weight: 700; flex: none;
+}
+.cl-commits { list-style: none; margin: 0 0 6px; padding: 0 0 0 22px; }
+.cl-commit { display: flex; align-items: baseline; gap: 8px; padding: 3px 6px; border-radius: 5px; font-size: 12.5px; }
+.cl-commit.expandable { cursor: pointer; }
+.cl-commit:hover { background: var(--surface2); }
+.cl-hash { font: 11.5px "Cascadia Mono", Consolas, ui-monospace, monospace; color: var(--accent-text); cursor: copy; flex: none; }
+.cl-subject { flex: 1; min-width: 0; }
+.cl-date, .cl-more { font-size: 11.5px; flex: none; }
+.cl-body {
+  margin: 2px 6px 8px 64px; white-space: pre-wrap;
+  font: 11.5px/1.45 "Cascadia Mono", Consolas, ui-monospace, monospace;
+  color: var(--text2); background: var(--surface2); border: 1px solid var(--line);
+  border-radius: 6px; padding: 6px 9px; overflow-x: auto;
+}
+.app-footer { justify-content: space-between; gap: 16px; border-top: 0; }
+.app-footer-right { margin-left: auto; }
+.pie-estado { color: var(--tenue); font-size: 12px; white-space: nowrap; }
+.pie-estado.mal { color: var(--mal); }
+button.pie-estado { border: 0; background: none; padding: 0; color: var(--texto); text-decoration: underline; text-underline-offset: 3px; }

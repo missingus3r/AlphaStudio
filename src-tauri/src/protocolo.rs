@@ -71,7 +71,8 @@ pub fn responder(carpetas: &Carpetas, pedido: &Request<Vec<u8>>) -> Response<Vec
         .header("Access-Control-Allow-Origin", "*")
         .header("Access-Control-Expose-Headers", "content-range, content-length")
         .header("Accept-Ranges", "bytes")
-        .header("Cache-Control", "no-cache")
+        // Lo preparado lleva el id del archivo en el nombre y no cambia nunca.
+        .header("Cache-Control", if relativa.starts_with(".alphastudio/derivados/") { "max-age=31536000, immutable" } else { "no-cache" })
         .header("Content-Type", tipo(&crate::medios::extension(&archivo)));
     let mut leer = |desde: u64, n: u64| -> std::io::Result<Vec<u8>> {
         let mut b = Vec::with_capacity(n as usize);

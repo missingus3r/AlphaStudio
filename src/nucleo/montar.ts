@@ -1,5 +1,5 @@
 /** De un archivo del proyecto a un clip del corte. */
-import { agregarClip, clipsDe, fin, nuevoClip, pistasDe, type Clip, type Corte, type TipoPista } from "./corte";
+import { agregarClip, clipsDe, fin, lugarLibre, nuevoClip, pistasDe, type Clip, type Corte, type TipoPista } from "./corte";
 import { archivoPrincipal, elemento, type Archivo, type Proyecto } from "./modelo";
 import { aCuadros } from "./tiempo";
 
@@ -18,7 +18,19 @@ export function clipDe(a: Archivo, pista: string, inicio: number, fps: number): 
 /** La pista donde va algo si no se dice cuál: la de video de más abajo, o la primera de audio. */
 export const pistaComun = (c: Corte, tipo: TipoPista) => (tipo === "video" ? pistasDe(c, tipo).at(-1) : pistasDe(c, tipo)[0]);
 
-/** Suma al final de una pista, uno atrás del otro, la versión elegida de cada elemento. Devuelve cuántos sumó. */
+/** Dónde cae un archivo soltado en un cuadro: ahí mismo o en el primer lugar libre que sigue (nunca encima de otro clip). */
+export function dondeCae(c: Corte, a: Archivo, pista: string | undefined, cuadro: number, fps: number): { pista: string; inicio: number; duracion: number } | null {
+  const tipo = pistaPara(a);
+  const destino = c.pistas.find((p) => p.id === pista && p.tipo === tipo) ?? pistaComun(c, tipo);
+  if (!destino) return null;
+  const { duracion } = clipDe(a, destino.id, 0, fps);
+  return { pista: destino.id, inicio: lugarLibre(c, destino.id, cuadro, duracion), duracion };
+}
+
+/**
+ * Suma, uno atrás del otro, la versión elegida de cada elemento: al final de la pista, o desde un cuadro (en el primer lugar
+ * libre). Devuelve cuántos sumó.
+ */
 export function sumarAlCorte(p: Proyecto, episodio: string, ids: string[], pista?: string, inicio?: number): number {
   let c = p.cortes[episodio];
   if (!c) return 0;
@@ -31,7 +43,8 @@ export function sumarAlCorte(p: Proyecto, episodio: string, ids: string[], pista
     const pedida = c.pistas.find((x) => x.tipo === tipo && (x.id === pista || x.nombre.toLowerCase() === pista?.toLowerCase()));
     const destino = pedida ?? pistaComun(c, tipo);
     if (!destino) continue;
-    const clip = clipDe(a, destino.id, en ?? Math.max(0, ...clipsDe(c, destino.id).map(fin)), p.ajustes.fps);
+    const inicio = en === undefined ? Math.max(0, ...clipsDe(c, destino.id).map(fin)) : dondeCae(c, a, destino.id, en, p.ajustes.fps)!.inicio;
+    const clip = clipDe(a, destino.id, inicio, p.ajustes.fps);
     c = agregarClip(c, clip);
     if (en !== undefined) en = fin(c.clips.at(-1)!);
     n++;

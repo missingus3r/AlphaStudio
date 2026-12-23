@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { guionATexto, parsearGuion } from "./guion";
+import { guionATexto, igual, parsearGuion } from "./guion";
 import { Historial } from "./historial";
 import { agregarEpisodio, agregarTemporada, crearElemento, elementosDe, enlazar, episodios, leerProyecto, nombreEpisodio, nuevoProyecto, quitarElemento, quitarEpisodio } from "./modelo";
 import { sumarAlCorte } from "./montar";
@@ -50,6 +50,10 @@ describe("proyecto", () => {
 });
 
 describe("guion", () => {
+  it("«Escena: nombre» es el nombre solo, y los nombres no miran mayúsculas ni tildes", () => {
+    expect(parsearGuion("Escena: Toma 2 - Subida\nAna: Hola.\nESCENA 4\nAna: Chau.").map((l) => l.escena)).toEqual(["Toma 2 - Subida", "ESCENA 4"]);
+    expect([igual("TOMAS", "Tomás"), igual("Ana", "Ana B")]).toEqual([true, false]);
+  });
   it("lee las dos formas", () => {
     const l = parsearGuion(`INT. COCINA - NOCHE\nAna entra despacio.\n\nANA\n(en voz baja)\n¿Hay alguien?\nContestame.\n\nUno (off): Acá estoy.\nEXT. PATIO\nTOMÁS: Vamos.`);
     expect(l).toEqual([
@@ -64,7 +68,7 @@ describe("guion", () => {
     const ana = crearElemento(p, "personaje", "Ana", null);
     p.elementos.push(ana);
     p.dialogos.push({ id: "d", episodio: episodios(p)[0].id, escena: null, personaje: ana.id, texto: "Hola.", acotacion: "seria", audio: null, orden: 1 });
-    expect(parsearGuion(guionATexto(p, episodios(p)[0].id))).toEqual([{ escena: "ESCENA: sin escena", personaje: "ANA", acotacion: "seria", texto: "Hola." }]);
+    expect(parsearGuion(guionATexto(p, episodios(p)[0].id))).toEqual([{ escena: "", personaje: "ANA", acotacion: "seria", texto: "Hola." }]);
   });
 });
 

@@ -8,6 +8,10 @@ export interface Linea {
   texto: string;
 }
 
+/** El mismo nombre, sin mirar mayúsculas ni tildes: «TOMAS» es Tomás. */
+const pelado = (t: string) => t.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase().trim();
+export const igual = (a: string, b: string) => pelado(a) === pelado(b);
+
 const ENCABEZADO = /^(?:#+\s*)?((?:INT|EXT|ESCENA|SECUENCIA)\b[.\s:/-].*|(?:INT|EXT)\.?\/(?:INT|EXT)\b.*)$/i;
 const EN_LINEA = /^([\p{Lu}\p{Lt}][\p{L}\p{N} .'’-]{0,38}?)\s*(?:\(([^)]*)\))?\s*:\s+(\S.*)$/u;
 const SOLO_NOMBRE = /^([\p{Lu}][\p{Lu}\p{N} .'’-]{1,38}?)\s*(?:\(([^)]*)\))?$/u;
@@ -33,7 +37,9 @@ export function parsearGuion(crudo: string): Linea[] {
     const enc = ENCABEZADO.exec(l);
     if (enc) {
       cerrar();
-      escena = enc[1].trim();
+      // «Escena: Toma 2» nombra una escena que ya está; «INT. FARO - NOCHE» o «Escena 4» son el nombre entero.
+      escena = enc[1].replace(/^(?:escena|secuencia)\s*:\s*/i, "").trim();
+      if (igual(escena, "sin escena")) escena = "";
       continue;
     }
     const una = EN_LINEA.exec(l);
