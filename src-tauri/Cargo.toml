@@ -38,9 +38,12 @@ strip = true
 # Desarrollo: solo números de línea en lo propio y nada en las dependencias (target\debug crece mucho si no).
 [profile.dev]
 debug = "line-tables-only"
+# Lo propio con algo de optimización: mezclar cuadros sin optimizar es lentísimo.
+opt-level = 1
 
 [profile.dev.package."*"]
 debug = false
+opt-level = 0
 
 [profile.dev.build-override]
 debug = false

@@ -82,12 +82,23 @@ fn version_libavutil(salida: &str) -> Option<Vec<u32>> {
     v.split('.').map(|n| n.trim().parse().ok()).collect()
 }
 
+/// Chocolatey y Scoop ponen en el PATH un lanzador que abre el programa real en otro proceso: cerrar el lanzador no lo
+/// cierra. Si la carpeta es de esas, la del programa real.
+fn de_verdad(dir: &Path) -> Option<PathBuf> {
+    let t = dir.to_string_lossy().to_lowercase().replace('/', "\\");
+    let t = t.trim_end_matches('\\');
+    if t.ends_with("chocolatey\\bin") {
+        return Some(dir.parent()?.join(r"lib\ffmpeg\tools\ffmpeg\bin"));
+    }
+    t.ends_with("scoop\\shims").then(|| dir.parent().map(|p| p.join(r"apps\ffmpeg\current\bin")))?
+}
+
 fn buscar() -> Option<Ffmpeg> {
     let (a, b) = if cfg!(windows) { ("ffmpeg.exe", "ffprobe.exe") } else { ("ffmpeg", "ffprobe") };
     let mut dirs: Vec<PathBuf> = std::env::var_os("ALPHASTUDIO_FFMPEG").map(PathBuf::from).into_iter().collect();
     let fijo = !dirs.is_empty();
     if !fijo {
-        dirs = rutas_del_path();
+        dirs = rutas_del_path().into_iter().flat_map(|d| de_verdad(&d).into_iter().chain([d])).collect();
     }
     dirs.into_iter()
         .filter(|d| d.join(a).is_file() && d.join(b).is_file())
@@ -98,7 +109,8 @@ fn buscar() -> Option<Ffmpeg> {
             let version = t.lines().next().unwrap_or("").split_whitespace().nth(2).unwrap_or("").to_string();
             Some((v, Ffmpeg { ffmpeg: d.join(a), ffprobe: d.join(b), version }))
         })
-        .max_by(|x, y| x.0.cmp(&y.0))
+        // A igual versión, el primero: el real va antes que su lanzador.
+        .reduce(|x, y| if y.0 > x.0 { y } else { x })
         .map(|(_, f)| f)
 }
 
@@ -371,6 +383,8 @@ mod tests {
         assert_eq!(version_libavutil("ffmpeg version N\nlibavutil      60. 29.100 / 60. 29.100"), Some(vec![60, 29, 100]));
         assert!(version_libavutil("nada").is_none());
         std::env::set_var("AS_PRUEBA", "/x");
+        assert!(de_verdad(Path::new(r"C:\ProgramData\chocolatey\bin")).unwrap().ends_with(r"lib\ffmpeg\tools\ffmpeg\bin"));
+        assert!(de_verdad(Path::new(r"C:\otra\bin")).is_none());
         assert_eq!(expandir("%AS_PRUEBA%/bin;%NO_ESTA_AS%/y;100%"), "/x/bin;%NO_ESTA_AS%/y;100%");
     }
 }
